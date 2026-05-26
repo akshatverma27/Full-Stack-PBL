@@ -19,7 +19,11 @@ const LoginForm = () => {
       const res = await api.post('login.php', { email, password });
       if (res.data.success) {
         login(res.data.user);
-        navigate('/dashboard');
+        if (res.data.user.role === 'student') {
+          navigate('/dashboard');
+        } else {
+          navigate('/opportunities');
+        }
       } else {
         setError(res.data.message || 'Login failed.');
       }

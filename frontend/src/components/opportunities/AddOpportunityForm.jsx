@@ -45,6 +45,7 @@ const AddOpportunityForm = () => {
               <option value="internship">Internship</option>
               <option value="hackathon">Hackathon</option>
               <option value="scholarship">Scholarship</option>
+              <option value="placement">Placement</option>
             </select>
           </div>
           <div className="col-md-6">

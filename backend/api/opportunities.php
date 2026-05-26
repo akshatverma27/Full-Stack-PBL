@@ -52,6 +52,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'createdAt' => new MongoDB\BSON\UTCDateTime()
     ]);
 
+    // Twilio Notification Logic
+    require_once __DIR__ . '/../vendor/autoload.php';
+    require_once 'twilio_config.php';
+    
+    if (!empty($skills_array)) {
+        try {
+            $httpClient = new \Twilio\Http\CurlClient([
+                CURLOPT_SSL_VERIFYHOST => false,
+                CURLOPT_SSL_VERIFYPEER => false
+            ]);
+            $twilio = new \Twilio\Rest\Client($twilio_sid, $twilio_token, null, null, $httpClient);
+            $students = $db->users->find(['role' => 'student']);
+            
+            foreach ($students as $student) {
+                if (empty($student['phone'])) continue;
+                
+                $studentId = (string) $student['_id'];
+                $portfolio = $db->portfolios->findOne(['userId' => $studentId]);
+                
+                if ($portfolio && isset($portfolio['skills'])) {
+                    $student_skills = array_map('strtolower', array_map('trim', (array)$portfolio['skills']));
+                    $req_skills_lower = array_map('strtolower', $skills_array);
+                    
+                    $matched = array_intersect($req_skills_lower, $student_skills);
+                    $match_count = count($matched);
+                    $req_count = count($req_skills_lower);
+                    
+                    if ($req_count > 0) {
+                        $match_percentage = ($match_count / $req_count) * 100;
+                        if ($match_percentage >= 75) {
+                            $phone = trim($student['phone']);
+                            if (strpos($phone, 'whatsapp:') === false) {
+                                $phone = 'whatsapp:' . $phone;
+                            }
+                            
+                            $title = $data['title'] ?? 'New Opportunity';
+                            $message = "Hi {$student['name']}, a new opportunity matching your skills ({$title}) has been posted on the Campus Portfolio Manager! Log in to check it out.";
+                            
+                            $twilio->messages->create(
+                                $phone,
+                                [
+                                    "from" => $twilio_whatsapp_from,
+                                    "body" => $message
+                                ]
+                            );
+                        }
+                    }
+                }
+            }
+        } catch (Exception $e) {
+            error_log("Twilio Error: " . $e->getMessage());
+        }
+    }
+
     echo json_encode(["success" => true]);
     exit;
 }

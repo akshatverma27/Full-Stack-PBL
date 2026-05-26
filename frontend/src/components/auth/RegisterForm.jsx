@@ -6,6 +6,7 @@ const RegisterForm = () => {
     name: '',
     email: '',
     password: '',
+    phone: '',
     role: 'student'
   });
   const [error, setError] = useState('');
@@ -16,7 +17,7 @@ const RegisterForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    if (!formData.name || !formData.email || !formData.password || !formData.role) {
+    if (!formData.name || !formData.email || !formData.password || !formData.phone || !formData.role) {
       setError('Please fill out all fields.');
       return;
     }
@@ -28,7 +29,11 @@ const RegisterForm = () => {
         setError(res.data.message || 'Registration failed.');
       }
     } catch (err) {
-      setError('An error occurred during registration.');
+      if (err.response && err.response.data && err.response.data.message) {
+        setError(err.response.data.message);
+      } else {
+        setError('An error occurred during registration.');
+      }
     }
   };
   return (
@@ -64,6 +69,17 @@ const RegisterForm = () => {
             className="form-control" 
             value={formData.password} 
             onChange={handleChange} 
+          />
+        </div>
+        <div className="mb-3">
+          <label className="form-label">Phone Number (Required for WhatsApp Alerts)</label>
+          <input 
+            type="tel" 
+            name="phone"
+            className="form-control" 
+            value={formData.phone} 
+            onChange={handleChange} 
+            placeholder="e.g. +918077133682"
           />
         </div>
         <div className="mb-3">

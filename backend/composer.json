@@ -1,5 +1,6 @@
 {
     "require": {
-        "mongodb/mongodb": "^2.2"
+        "mongodb/mongodb": "^2.2",
+        "twilio/sdk": "^8.11"
     }
 }

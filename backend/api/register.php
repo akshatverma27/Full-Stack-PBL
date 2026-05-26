@@ -14,7 +14,7 @@ require_once 'db.php';
 $data = json_decode(file_get_contents('php://input'), true);
 if (!$data) $data = $_POST;
 
-if (empty($data['name']) || empty($data['email']) || empty($data['password']) || empty($data['role'])) {
+if (empty($data['name']) || empty($data['email']) || empty($data['password']) || empty($data['phone']) || empty($data['role'])) {
     http_response_code(400);
     echo json_encode(["success" => false, "message" => "All fields are required"]);
     exit;
@@ -40,6 +40,7 @@ $db->users->insertOne([
     'name' => $data['name'],
     'email' => $data['email'],
     'password' => $hashedPassword,
+    'phone' => $data['phone'],
     'role' => $data['role'],
     'createdAt' => new MongoDB\BSON\UTCDateTime()
 ]);
